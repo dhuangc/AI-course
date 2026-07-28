@@ -10,3 +10,4 @@ transcripts/
 _tools/transcribe/models/
 _tools/transcribe/.venv/
 __pycache__/
+_tools/transcribe/.install-check/

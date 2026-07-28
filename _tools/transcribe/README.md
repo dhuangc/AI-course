@@ -25,18 +25,30 @@
 
 ## 安裝
 
-```bash
-pip install -r _tools/transcribe/requirements.txt
-python _tools/transcribe/download_models.py   # 下載語者分離模型（約 33 MB）
-```
-
-建議用虛擬環境，避免污染系統 Python：
+一行搞定，腳本會建虛擬環境、裝套件、下載模型，最後用內建音檔實跑一次驗證：
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows 是 .venv\Scripts\activate
-pip install -r _tools/transcribe/requirements.txt
+# macOS / Linux
+bash _tools/transcribe/install.sh
 ```
+
+```powershell
+# Windows
+powershell -ExecutionPolicy Bypass -File _tools\transcribe\install.ps1
+```
+
+看到「✓ 安裝完成」和一段辨識出來的英文句子，就代表整條流程在你機器上是通的。
+
+<details>
+<summary>手動安裝</summary>
+
+```bash
+python -m venv _tools/transcribe/.venv
+source _tools/transcribe/.venv/bin/activate     # Windows 是 .venv\Scripts\activate
+pip install -r _tools/transcribe/requirements.txt
+python _tools/transcribe/download_models.py
+```
+</details>
 
 Whisper 權重會在第一次執行時自動下載到 `~/.cache/huggingface`；語者分離模型放在 `_tools/transcribe/models/`。兩者都已被 `.gitignore` 排除。
 
