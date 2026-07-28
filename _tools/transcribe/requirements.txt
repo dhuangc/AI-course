@@ -1,0 +1,18 @@
+# 影音逐字稿工具的相依套件。全部走 CPU，不需要 GPU。
+
+# 語音辨識。內含 PyAV，其 wheel 自帶 FFmpeg 函式庫，
+# 所以系統不必另外安裝 ffmpeg 就能解碼 mp4 / mp3 / m4a / webm / wav。
+faster-whisper>=1.1.0
+
+# 語者分離（ONNX Runtime，不需要 torch，也不需要 HuggingFace token）。
+sherpa-onnx>=1.10.0
+
+# 線上影音網址下載。
+yt-dlp>=2024.1.1
+
+# 中文簡繁轉換（--zh-convert s2twp）。純 Python 實作，無編譯相依。
+opencc-python-reimplemented>=0.1.7
+
+# 選用：只有要讓 translate_srt.py 自動翻譯時才需要。
+# 沒裝也不影響轉錄，翻譯改由人工或其他方式處理。
+# anthropic>=0.40.0

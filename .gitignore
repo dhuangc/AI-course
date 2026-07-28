@@ -4,3 +4,9 @@
 .sass-cache
 _site
 Gemfile.lock
+
+# 逐字稿工具（_tools/transcribe）
+transcripts/
+_tools/transcribe/models/
+_tools/transcribe/.venv/
+__pycache__/
