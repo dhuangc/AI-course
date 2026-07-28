@@ -8,11 +8,34 @@
 - **不需要系統安裝 ffmpeg** — `faster-whisper` 走 PyAV，其 wheel 自帶 FFmpeg 函式庫，mp4 / mp3 / m4a / webm / wav / ogg 都能直接解碼
 - **不需要 HuggingFace token** — 語者分離走 `sherpa-onnx`（ONNX Runtime，也不需要 torch）。對照組：`pyannote.audio` 官方權重是 gated model，未授權下載會回 401
 
+## 系統需求
+
+**Python 3.9 以上**，Windows / macOS / Linux 都可以。所有相依套件在這些平台都有現成的 wheel，`pip install` 不會觸發編譯：
+
+| 平台 | sherpa-onnx | ctranslate2 | PyAV |
+|---|---|---|---|
+| Windows x64 | ✅ | ✅ | ✅ |
+| macOS Apple Silicon | ✅ | ✅ | ✅ |
+| macOS Intel | ✅ | ✅ | ✅ |
+| Linux x64 | ✅ | ✅ | ✅ |
+
+`faster-whisper`、`yt-dlp`、`opencc-python-reimplemented` 是純 Python，全平台通用。
+
+磁碟空間約需 1 GB：`small` 模型權重約 250 MB、語者分離模型約 33 MB，其餘是套件本身。記憶體 4 GB 以上即可跑 `small`。
+
 ## 安裝
 
 ```bash
 pip install -r _tools/transcribe/requirements.txt
 python _tools/transcribe/download_models.py   # 下載語者分離模型（約 33 MB）
+```
+
+建議用虛擬環境，避免污染系統 Python：
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows 是 .venv\Scripts\activate
+pip install -r _tools/transcribe/requirements.txt
 ```
 
 Whisper 權重會在第一次執行時自動下載到 `~/.cache/huggingface`；語者分離模型放在 `_tools/transcribe/models/`。兩者都已被 `.gitignore` 排除。
@@ -84,7 +107,7 @@ python _tools/transcribe/translate_srt.py transcripts/lecture.json \
 
 ## 模型大小與速度
 
-**無 GPU**，以下是本機實測（4 核 Intel Xeon 2.8GHz，23.5 秒音檔）：
+**無 GPU**，以下是實測（4 核 Intel Xeon 2.8GHz，23.5 秒音檔）。你自己的機器若核心數更多會更快，Apple Silicon 通常明顯快於這個數字：
 
 | 階段 | 實測 | 換算 1 小時音檔 |
 |---|---|---|

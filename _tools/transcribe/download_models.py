@@ -47,6 +47,16 @@ def _download(url: str, dest: Path) -> None:
         raise RuntimeError(f"下載到空檔案：{url}")
 
 
+def _assert_safe_members(tar: tarfile.TarFile) -> None:
+    """舊版 Python 沒有 extractall(filter=...) 時，自己擋掉會寫到目錄外的成員。"""
+    for member in tar.getmembers():
+        target = (MODELS_DIR / member.name).resolve()
+        if not str(target).startswith(str(MODELS_DIR.resolve())):
+            raise RuntimeError(f"壓縮檔內含可疑路徑，已中止解壓：{member.name}")
+        if member.issym() or member.islnk():
+            raise RuntimeError(f"壓縮檔內含連結檔，已中止解壓：{member.name}")
+
+
 def _verify_onnx(path: Path) -> None:
     if not path.exists() or path.stat().st_size < 1024:
         raise RuntimeError(f"{path} 不存在或太小，下載可能失敗")
@@ -63,7 +73,13 @@ def fetch_segmentation() -> None:
         archive = Path(tmp) / "segmentation.tar.bz2"
         _download(SEGMENTATION_URL, archive)
         with tarfile.open(archive, "r:bz2") as tar:
-            tar.extractall(MODELS_DIR, filter="data")
+            # filter="data" 擋掉壓縮檔裡的絕對路徑與 ../ 逃逸，
+            # 但這個參數是 Python 3.11.4 才加的，舊版要退回不帶參數的呼叫。
+            try:
+                tar.extractall(MODELS_DIR, filter="data")
+            except TypeError:
+                _assert_safe_members(tar)
+                tar.extractall(MODELS_DIR)
     _verify_onnx(SEGMENTATION_TARGET)
     print(f"✓ {SEGMENTATION_TARGET}", file=sys.stderr)
 
